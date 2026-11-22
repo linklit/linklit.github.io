@@ -382,9 +382,12 @@
 
     <!-- Header Navigation -->
     <header class="w-full max-w-md border-b border-[#272729] py-3 px-4 grid grid-cols-3 items-center z-20 relative">
-        <div class="flex items-center justify-start">
+        <div class="flex items-center justify-start gap-2">
             <button id="helpBtn" class="text-gray-400 hover:text-white text-xl p-1 transition" title="Help">
                 <i class="fa-solid fa-circle-question"></i>
+            </button>
+            <button id="headerCustomBtn" class="text-pink-300 hover:text-pink-200 text-lg p-1 transition" title="Create Custom Chain">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
             </button>
         </div>
         <div class="flex items-center justify-center">
@@ -499,7 +502,7 @@
                     LINK<span class="bright-green-text">LIT</span>
                 </h2>
             </div>
-            <p class="modal-subtext-font text-gray-200 text-xs leading-relaxed font-normal">
+            <p id="startDescText" class="modal-subtext-font text-gray-200 text-xs leading-relaxed font-normal">
                 Connect the 7-word chain as fast as you can! Words #1 and #7 are given. Fill in the 5 middle words where each word forms a common phrase with the one before and after it.
             </p>
 
@@ -542,7 +545,7 @@
             </div>
 
             <div class="flex flex-wrap justify-center gap-2 py-0.5">
-                <span class="inline-block bg-emerald-900/50 text-emerald-300 border border-emerald-700/60 px-3 py-1 rounded-full text-xs font-semibold">
+                <span id="startStatusPill" class="inline-block bg-emerald-900/50 text-emerald-300 border border-emerald-700/60 px-3 py-1 rounded-full text-xs font-semibold">
                     Today's Daily Puzzle Ready
                 </span>
                 <span id="startStreakPill" class="hidden inline-flex items-center gap-1 bg-amber-950/80 text-amber-300 border border-amber-500/50 px-3 py-1 rounded-full text-xs font-bold">
@@ -641,19 +644,25 @@
                     <i class="fa-solid fa-share-nodes"></i> Share Grid
                 </button>
 
-                <!-- Flashing Callout Pointer Badge Shown During the Victory Popup Screen -->
-                <div class="relative pt-1 flex flex-col items-center">
-                    <div id="victoryArchiveCallout" class="hidden archive-callout-badge relative mb-2 inline-flex items-center gap-2 border-2 border-emerald-400 text-white rounded-xl px-3.5 py-1.5 cursor-pointer select-none shadow-lg" role="button" tabindex="0" aria-label="Want to play more? Click here to play past puzzles">
-                        <i class="fa-solid fa-arrow-down archive-arrow-bounce-down text-xs sm:text-sm shrink-0"></i>
-                        <span class="text-xs font-extrabold text-amber-300 tracking-wide">Want to play more? <span class="text-emerald-100 underline decoration-emerald-300/80">Click here!</span></span>
-                        <i class="fa-solid fa-arrow-down archive-arrow-bounce-down text-xs sm:text-sm shrink-0"></i>
-                        <div class="absolute -bottom-[7px] left-1/2 -translate-x-1/2 w-3 h-3 bg-[#064e3b] border-b-2 border-r-2 border-emerald-400 rotate-45 pointer-events-none"></div>
-                    </div>
+                <!-- Light Pink Custom Chain CTA Button (Middle) -->
+                <button id="victoryCustomBtn" class="w-full bg-pink-300 hover:bg-pink-200 active:scale-[0.98] border border-pink-400/60 text-black font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow-[0_0_15px_rgba(244,114,182,0.3)]">
+                    <i class="fa-solid fa-wand-magic-sparkles text-pink-700"></i>
+                    <span>Create Custom Chain & Challenge a Friend</span>
+                </button>
 
+                <!-- Flashing Callout Pointer Badge and Play Past Puzzles Button (Last) -->
+                <div class="relative pt-1 flex flex-col items-center">
                     <button id="victoryArchiveBtn" class="w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-600 hover:from-indigo-500 hover:to-purple-500 active:scale-[0.98] border border-indigo-400/60 text-white font-extrabold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2.5 transition shadow-[0_0_20px_rgba(99,102,241,0.45)]">
                         <i class="fa-solid fa-calendar-days text-amber-300 text-base"></i>
                         <span>PLAY PAST PUZZLES (<span id="victoryArchiveProgress">0/0 Solved</span>)</span>
                     </button>
+
+                    <div id="victoryArchiveCallout" class="hidden archive-callout-badge relative mt-2 inline-flex items-center gap-2 border-2 border-pink-400 text-white rounded-xl px-3.5 py-1.5 cursor-pointer select-none shadow-lg" role="button" tabindex="0" aria-label="Want to play more? Click here to play past puzzles">
+                        <div class="absolute -top-[7px] left-1/2 -translate-x-1/2 w-3 h-3 bg-[#064e3b] border-t-2 border-l-2 border-pink-400 rotate-45 pointer-events-none"></div>
+                        <i class="fa-solid fa-arrow-up archive-arrow-bounce-up text-xs sm:text-sm shrink-0"></i>
+                        <span class="text-xs font-extrabold text-amber-300 tracking-wide">Want to play more? <span class="text-emerald-100 underline decoration-emerald-300/80">Click here!</span></span>
+                        <i class="fa-solid fa-arrow-up archive-arrow-bounce-up text-xs sm:text-sm shrink-0"></i>
+                    </div>
                 </div>
             </div>
 
@@ -661,6 +670,78 @@
             <div class="text-[10px] text-zinc-400 pt-0.5 flex items-center justify-center gap-1.5 text-center">
                 <i class="fa-solid fa-mobile-screen-button text-emerald-400"></i>
                 <span>Tip: Tap <strong>Share &rarr; Add to Home Screen</strong> to play daily like an app!</span>
+            </div>
+        </div>
+
+        <!-- Custom Chain Creator Modal -->
+        <div id="customChainModal" class="hidden bg-[#1e1e20] border border-emerald-500/60 rounded-xl p-5 max-w-sm w-full space-y-3.5 text-sm relative shadow-2xl">
+            <button class="closeModalBtn absolute top-3 right-4 text-gray-400 hover:text-white text-2xl">&times;</button>
+            <div class="text-center space-y-1">
+                <h3 class="text-xl font-bold text-white flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Create Custom Chain
+                </h3>
+                <p class="text-xs text-gray-300">Enter a 7-word chain where each adjacent pair forms a common phrase. Send the link to friends to race your time!</p>
+            </div>
+
+            <div class="space-y-2">
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-[10px] text-emerald-400 font-bold uppercase mb-1">1. Start Word (Given)</label>
+                        <input type="text" maxlength="12" placeholder="e.g. FIRE" class="custom-word-input w-full bg-[#121213] border border-emerald-500/50 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="FIRE">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">2. Middle Word #1</label>
+                        <input type="text" maxlength="12" placeholder="e.g. FLY" class="custom-word-input w-full bg-[#121213] border border-zinc-700 focus:border-emerald-400 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="FLY">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">3. Middle Word #2</label>
+                        <input type="text" maxlength="12" placeholder="e.g. PAPER" class="custom-word-input w-full bg-[#121213] border border-zinc-700 focus:border-emerald-400 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="PAPER">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">4. Middle Word #3</label>
+                        <input type="text" maxlength="12" placeholder="e.g. BAG" class="custom-word-input w-full bg-[#121213] border border-zinc-700 focus:border-emerald-400 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="BAG">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">5. Middle Word #4</label>
+                        <input type="text" maxlength="12" placeholder="e.g. PIPE" class="custom-word-input w-full bg-[#121213] border border-zinc-700 focus:border-emerald-400 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="PIPE">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">6. Middle Word #5</label>
+                        <input type="text" maxlength="12" placeholder="e.g. LINE" class="custom-word-input w-full bg-[#121213] border border-zinc-700 focus:border-emerald-400 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="LINE">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] text-emerald-400 font-bold uppercase mb-1">7. End Word (Given)</label>
+                    <input type="text" maxlength="12" placeholder="e.g. DANCE" class="custom-word-input w-full bg-[#121213] border border-emerald-500/50 rounded px-2.5 py-1.5 text-white font-bold uppercase text-center" value="DANCE">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] text-gray-400 font-bold uppercase mb-1">Your Time / Benchmark (Optional)</label>
+                    <input type="text" id="customCreatorTimeInput" maxlength="12" placeholder="e.g. 00:45.00" class="w-full bg-[#121213] border border-zinc-700 focus:border-emerald-400 rounded px-2.5 py-1.5 text-white font-bold text-center timer-font text-xs">
+                </div>
+
+                <div id="customFormError" class="hidden text-red-400 text-xs text-center font-bold"></div>
+
+                <div id="customLinkResultBox" class="hidden space-y-2 pt-1">
+                    <div class="text-[10px] text-emerald-400 font-bold uppercase">Shareable Challenge URL:</div>
+                    <div class="flex gap-1.5">
+                        <input type="text" id="generatedCustomUrlInput" readonly class="w-full bg-[#121213] border border-zinc-700 rounded px-2 py-1 text-[11px] text-gray-300 timer-font select-all">
+                        <button id="copyCustomUrlBtn" type="button" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1 rounded text-xs shrink-0 transition">Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button id="generateCustomLinkBtn" type="button" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition shadow-lg">
+                    <i class="fa-solid fa-link"></i> Get Share Link
+                </button>
+                <button id="playCustomNowBtn" type="button" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-lg text-xs flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-play"></i> Play It Now
+                </button>
             </div>
         </div>
 
@@ -814,6 +895,147 @@
         let countdownInterval = null;
         let hasShownVictoryPopup = false;
         let isHeaderCalloutDismissed = false;
+        let isCustomMode = false;
+        let customChallengeParam = "";
+        let customChallengerBenchmark = "";
+        const CANONICAL_SITE_URL = "https://linklit.github.io/";
+
+        function getShareableBaseUrl() {
+            const origin = window.location.origin || "";
+            const path = window.location.pathname || "/";
+            // Use the live domain when hosted on a real web domain, otherwise fall back to the official LINKLIT site URL
+            if (
+                origin.startsWith("http") &&
+                !origin.includes("localhost") &&
+                !origin.includes("127.0.0.1") &&
+                !origin.includes("usercontent") &&
+                !origin.includes("webcontainer") &&
+                !origin.includes("stackblitz") &&
+                !origin.includes("codesandbox")
+            ) {
+                return `${origin}${path}`;
+            }
+            return CANONICAL_SITE_URL;
+        }
+
+        function encodeCustomChain(words) {
+            const payload = words.map(w => w.trim().toUpperCase()).join('-');
+            return btoa(encodeURIComponent(payload))
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+        }
+
+        function decodeCustomChain(param) {
+            try {
+                if (!param || typeof param !== 'string') return null;
+                let base64 = param.replace(/-/g, '+').replace(/_/g, '/');
+                while (base64.length % 4) base64 += '=';
+                const decoded = decodeURIComponent(atob(base64));
+                const words = decoded.split('-').map(w => w.trim().toUpperCase()).filter(Boolean);
+                if (words.length !== 7) return null;
+                if (!words.every(w => /^[A-Z]{2,12}$/.test(w))) return null;
+                return words;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function loadCustomChain(words, encodedParam, benchmarkStr = "") {
+            isCustomMode = true;
+            customChallengeParam = encodedParam || encodeCustomChain(words);
+            customChallengerBenchmark = benchmarkStr || "";
+            selectedDateKey = `custom_${customChallengeParam}`;
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            lastTickTimestamp = null;
+            elapsedSeconds = 0;
+            hintPenaltyTotal = 0;
+            hintsUsedCount = 0;
+            isGameCompleted = false;
+            hasShownVictoryPopup = false;
+            isHeaderCalloutDismissed = false;
+
+            currentChain = words;
+            setupNewBoard();
+
+            const banner = document.getElementById('completedBanner');
+            const bannerText = document.getElementById('bannerText');
+            if (banner && bannerText) {
+                banner.classList.remove('hidden');
+                bannerText.textContent = customChallengerBenchmark
+                    ? `Friend Challenge: Beat ${customChallengerBenchmark}!`
+                    : `Custom Friend Chain (${words[0]} ➔ ${words[6]})`;
+            }
+
+            renderBoard();
+            updateScoreboard();
+            refreshRetentionIndicators();
+        }
+
+        function openCustomChainModal() {
+            const errEl = document.getElementById('customFormError');
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+            openModal('customChainModal');
+        }
+
+        function handleCustomChainSubmit(playImmediately) {
+            const inputs = Array.from(document.querySelectorAll('.custom-word-input'));
+            const errEl = document.getElementById('customFormError');
+            const words = inputs.map(inp => inp.value.trim().toUpperCase());
+
+            if (words.some(w => w.length < 2 || w.length > 12 || !/^[A-Z]+$/.test(w))) {
+                if (errEl) {
+                    errEl.textContent = 'Please enter all 7 words (letters A–Z only, 2–12 letters each).';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) {
+                errEl.textContent = '';
+                errEl.classList.add('hidden');
+            }
+
+            const encoded = encodeCustomChain(words);
+            const rawBenchmark = (document.getElementById('customCreatorTimeInput')?.value || '')
+                .trim()
+                .replace(/[^0-9a-zA-Z.:]/g, '')
+                .slice(0, 12);
+
+            const baseUrl = getShareableBaseUrl();
+            const shareUrl = rawBenchmark
+                ? `${baseUrl}?c=${encoded}&t=${encodeURIComponent(rawBenchmark)}`
+                : `${baseUrl}?c=${encoded}`;
+
+            const resultBox = document.getElementById('customLinkResultBox');
+            const urlInput = document.getElementById('generatedCustomUrlInput');
+            if (resultBox && urlInput) {
+                urlInput.value = shareUrl;
+                resultBox.classList.remove('hidden');
+            }
+
+            if (playImmediately) {
+                try {
+                    window.history.replaceState({}, '', rawBenchmark ? `?c=${encoded}&t=${encodeURIComponent(rawBenchmark)}` : `?c=${encoded}`);
+                } catch (e) {}
+                closeAllModals();
+                loadCustomChain(words, encoded, rawBenchmark);
+                startTimer();
+                showToast("Custom chain loaded! Good luck!");
+            } else {
+                const inviteText = rawBenchmark
+                    ? `Can you beat my time of ${rawBenchmark} on my custom LINKLIT chain (${words[0]} ➔ ${words[6]})?\n${shareUrl}`
+                    : `Try my custom LINKLIT word chain (${words[0]} ➔ ${words[6]})!\n${shareUrl}`;
+                fallbackCopyText(inviteText, "Challenge link copied! Send it to a friend!");
+            }
+        }
 
         function getEstDateKey() {
             return new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
@@ -968,7 +1190,7 @@
                 if (cdEl) cdEl.textContent = remaining;
 
                 const bannerText = document.getElementById('bannerText');
-                if (bannerText && isGameCompleted && selectedDateKey === todayEstKey) {
+                if (bannerText && isGameCompleted && !isCustomMode && selectedDateKey === todayEstKey) {
                     bannerText.textContent = `Daily Puzzle Solved! Next puzzle in ${remaining}`;
                 }
             };
@@ -1130,9 +1352,20 @@
         }
 
         function loadPuzzleForDate(dateKey) {
+            isCustomMode = false;
+            customChallengeParam = "";
+            customChallengerBenchmark = "";
             selectedDateKey = dateKey;
-            if (timerInterval) clearInterval(timerInterval);
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
             lastTickTimestamp = null;
+            elapsedSeconds = 0;
+            hintPenaltyTotal = 0;
+            hintsUsedCount = 0;
+            isGameCompleted = false;
             hasShownVictoryPopup = false;
             isHeaderCalloutDismissed = false;
 
@@ -1193,43 +1426,63 @@
 
             startDemoAnimation();
 
-            const savedState = localStorage.getItem(`linklit_daily_${todayEstKey}`);
+            const urlParams = new URLSearchParams(window.location.search);
+            const customParam = urlParams.get('c');
+            const benchmarkParam = (urlParams.get('t') || '').trim().slice(0, 12);
+            const decodedCustom = decodeCustomChain(customParam);
 
-            if (SCHEDULED_PUZZLES[todayEstKey]) {
-                currentChain = SCHEDULED_PUZZLES[todayEstKey];
-            } else {
-                let hash = 0;
-                for (let i = 0; i < todayEstKey.length; i++) hash += todayEstKey.charCodeAt(i);
-                currentChain = FALLBACK_CHAINS[Math.abs(hash) % FALLBACK_CHAINS.length];
-            }
-
-            if (savedState) {
-                try {
-                    const parsed = JSON.parse(savedState);
-                    rowStates = parsed.rowStates;
-                    elapsedSeconds = parsed.elapsedSeconds || 0;
-                    hintPenaltyTotal = parsed.hintPenaltyTotal || 0;
-                    hintsUsedCount = parsed.hintsUsedCount || 0;
-                    isGameCompleted = parsed.isGameCompleted || false;
-                    activeWordIndex = parsed.activeWordIndex || 1;
-
-                    document.getElementById('startOverlay').classList.add('hidden');
-
-                    if (isGameCompleted) {
-                        document.getElementById('completedBanner').classList.remove('hidden');
-                    } else {
-                        findFirstUnsolvedRow();
-                        startTimer();
-                    }
-                } catch (e) {
-                    setupNewBoard();
+            if (decodedCustom) {
+                loadCustomChain(decodedCustom, customParam, benchmarkParam);
+                const startDesc = document.getElementById('startDescText');
+                const startPill = document.getElementById('startStatusPill');
+                if (startDesc) {
+                    startDesc.textContent = benchmarkParam
+                        ? `A friend challenged you to beat their time of ${benchmarkParam} on a custom 7-word chain (${decodedCustom[0]} ➔ ${decodedCustom[6]})!`
+                        : `A friend sent you a custom 7-word chain (${decodedCustom[0]} ➔ ${decodedCustom[6]})! Connect the middle 5 words as fast as you can.`;
+                }
+                if (startPill) {
+                    startPill.textContent = benchmarkParam ? `🎯 Target to Beat: ${benchmarkParam}` : '✨ Custom Friend Challenge';
                 }
             } else {
-                setupNewBoard();
+                const savedState = localStorage.getItem(`linklit_daily_${todayEstKey}`);
+
+                if (SCHEDULED_PUZZLES[todayEstKey]) {
+                    currentChain = SCHEDULED_PUZZLES[todayEstKey];
+                } else {
+                    let hash = 0;
+                    for (let i = 0; i < todayEstKey.length; i++) hash += todayEstKey.charCodeAt(i);
+                    currentChain = FALLBACK_CHAINS[Math.abs(hash) % FALLBACK_CHAINS.length];
+                }
+
+                if (savedState) {
+                    try {
+                        const parsed = JSON.parse(savedState);
+                        rowStates = parsed.rowStates;
+                        elapsedSeconds = parsed.elapsedSeconds || 0;
+                        hintPenaltyTotal = parsed.hintPenaltyTotal || 0;
+                        hintsUsedCount = parsed.hintsUsedCount || 0;
+                        isGameCompleted = parsed.isGameCompleted || false;
+                        activeWordIndex = parsed.activeWordIndex || 1;
+
+                        document.getElementById('startOverlay').classList.add('hidden');
+
+                        if (isGameCompleted) {
+                            document.getElementById('completedBanner').classList.remove('hidden');
+                        } else {
+                            findFirstUnsolvedRow();
+                            startTimer();
+                        }
+                    } catch (e) {
+                        setupNewBoard();
+                    }
+                } else {
+                    setupNewBoard();
+                }
+
+                renderBoard();
+                updateScoreboard();
             }
 
-            renderBoard();
-            updateScoreboard();
             refreshRetentionIndicators();
             startMidnightCountdown();
 
@@ -1237,6 +1490,17 @@
                 document.getElementById('startOverlay').classList.add('hidden');
                 if (!isGameCompleted && !timerInterval) {
                     startTimer();
+                }
+            });
+
+            document.getElementById('headerCustomBtn').addEventListener('click', openCustomChainModal);
+            document.getElementById('victoryCustomBtn').addEventListener('click', openCustomChainModal);
+            document.getElementById('generateCustomLinkBtn').addEventListener('click', () => handleCustomChainSubmit(false));
+            document.getElementById('playCustomNowBtn').addEventListener('click', () => handleCustomChainSubmit(true));
+            document.getElementById('copyCustomUrlBtn').addEventListener('click', () => {
+                const urlInput = document.getElementById('generatedCustomUrlInput');
+                if (urlInput && urlInput.value) {
+                    fallbackCopyText(urlInput.value, "Challenge URL copied!");
                 }
             });
 
@@ -1310,6 +1574,9 @@
 
             document.getElementById('dailyReminderBtn').addEventListener('click', downloadDailyReminderICS);
             document.getElementById('backToTodayBtn').addEventListener('click', () => {
+                try {
+                    window.history.replaceState({}, '', window.location.pathname);
+                } catch (e) {}
                 closeAllModals();
                 loadPuzzleForDate(todayEstKey);
             });
@@ -1366,6 +1633,7 @@
             document.getElementById('helpModal').classList.add('hidden');
             document.getElementById('victoryModal').classList.add('hidden');
             document.getElementById('archiveModal').classList.add('hidden');
+            document.getElementById('customChainModal').classList.add('hidden');
 
             if (wasVictoryOpen && isGameCompleted && hasShownVictoryPopup) {
                 isHeaderCalloutDismissed = false;
@@ -1377,6 +1645,7 @@
             document.getElementById('helpModal').classList.add('hidden');
             document.getElementById('victoryModal').classList.add('hidden');
             document.getElementById('archiveModal').classList.add('hidden');
+            document.getElementById('customChainModal').classList.add('hidden');
             document.getElementById('modalOverlay').classList.remove('hidden');
             document.getElementById(modalId).classList.remove('hidden');
             refreshRetentionIndicators();
@@ -1487,8 +1756,15 @@
         }
 
         function resetAndReplayDate(dateKey) {
+            isCustomMode = false;
+            customChallengeParam = "";
+            customChallengerBenchmark = "";
             selectedDateKey = dateKey;
-            if (timerInterval) clearInterval(timerInterval);
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
             lastTickTimestamp = null;
 
             if (SCHEDULED_PUZZLES[dateKey]) {
@@ -1540,9 +1816,18 @@
         }
 
         function startTimer() {
-            if (timerInterval) clearInterval(timerInterval);
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            if (isGameCompleted) return;
             lastTickTimestamp = performance.now();
             timerInterval = setInterval(() => {
+                if (isGameCompleted) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    return;
+                }
                 const now = performance.now();
                 const deltaSeconds = (now - lastTickTimestamp) / 1000;
                 lastTickTimestamp = now;
@@ -1603,6 +1888,8 @@
 
         function handlePhysicalKeyDown(e) {
             if (isGameCompleted) return;
+            const modalOverlay = document.getElementById('modalOverlay');
+            if (modalOverlay && !modalOverlay.classList.contains('hidden')) return;
             if (e.key === 'Backspace' || e.key === 'Enter') e.preventDefault();
 
             if (e.key === 'Backspace') handleInput('BACKSPACE');
@@ -1699,13 +1986,20 @@
                 } else {
                     isGameCompleted = true;
                     clearInterval(timerInterval);
+                    timerInterval = null;
                     lastTickTimestamp = null;
                     playCorrectRowSound(5);
                     setTimeout(playVictoryJingle, 350);
                     document.getElementById('completedBanner').classList.remove('hidden');
-                    document.getElementById('bannerText').textContent = (selectedDateKey === todayEstKey) 
-                        ? `Daily Puzzle Solved! Next puzzle in ${getTimeUntilMidnightEst()}` 
-                        : `Puzzle #${getPuzzleNumber(selectedDateKey)} Solved!`;
+                    if (isCustomMode) {
+                        document.getElementById('bannerText').textContent = customChallengerBenchmark
+                            ? `Custom Chain Solved! Friend's Time: ${customChallengerBenchmark}`
+                            : `Custom Friend Chain Solved!`;
+                    } else {
+                        document.getElementById('bannerText').textContent = (selectedDateKey === todayEstKey) 
+                            ? `Daily Puzzle Solved! Next puzzle in ${getTimeUntilMidnightEst()}` 
+                            : `Puzzle #${getPuzzleNumber(selectedDateKey)} Solved!`;
+                    }
                     setTimeout(showVictoryModal, 1400);
                 }
 
@@ -1783,6 +2077,7 @@
         }
 
         function saveGameState() {
+            if (isCustomMode) return;
             localStorage.setItem(`linklit_daily_${selectedDateKey}`, JSON.stringify({
                 rowStates,
                 activeWordIndex,
@@ -1912,7 +2207,11 @@
             const z = (meanTime - finalTimeSeconds) / stdDev;
             const percentile = Math.min(99, Math.max(1, Math.round((1 / (1 + Math.exp(-1.7 * z))) * 100)));
             const badgeEl = document.getElementById('percentileBadge');
-            if (badgeEl) badgeEl.textContent = `FASTER THAN ${percentile}% OF TODAY'S PLAYERS`;
+            if (badgeEl) {
+                badgeEl.textContent = isCustomMode && customChallengerBenchmark
+                    ? `YOUR TIME: ${formatCompactTime(finalTimeSeconds)} VS TARGET: ${customChallengerBenchmark}`
+                    : `FASTER THAN ${percentile}% OF TODAY'S PLAYERS`;
+            }
         }
 
         function calculateStreak() {
@@ -1947,9 +2246,13 @@
 
             const subheadEl = document.getElementById('victorySubhead');
             if (subheadEl) {
-                subheadEl.textContent = (selectedDateKey === todayEstKey)
-                    ? `You completed today's LINKLIT (#${getPuzzleNumber(selectedDateKey)})!`
-                    : `You completed LINKLIT Puzzle #${getPuzzleNumber(selectedDateKey)}!`;
+                if (isCustomMode) {
+                    subheadEl.textContent = `You completed the Custom Friend Chain (${currentChain[0]} ➔ ${currentChain[6]})!`;
+                } else {
+                    subheadEl.textContent = (selectedDateKey === todayEstKey)
+                        ? `You completed today's LINKLIT (#${getPuzzleNumber(selectedDateKey)})!`
+                        : `You completed LINKLIT Puzzle #${getPuzzleNumber(selectedDateKey)}!`;
+                }
             }
 
             const timeTextEl = document.getElementById('summaryTimeText');
@@ -1964,13 +2267,17 @@
             const finalScoreEl = document.getElementById('summaryFinalScore');
             if (finalScoreEl) finalScoreEl.textContent = formatTime(finalTimeSeconds);
 
-            const prevBestTime = parseFloat(localStorage.getItem('linklit_personal_best_time') || '999999');
             const pbBadge = document.getElementById('personalBestBadge');
-            if (finalTimeSeconds < prevBestTime) {
-                localStorage.setItem('linklit_personal_best_time', finalTimeSeconds.toFixed(2));
-                if (pbBadge) pbBadge.classList.remove('hidden');
-            } else {
-                if (pbBadge) pbBadge.classList.add('hidden');
+            if (!isCustomMode) {
+                const prevBestTime = parseFloat(localStorage.getItem('linklit_personal_best_time') || '999999');
+                if (finalTimeSeconds < prevBestTime) {
+                    localStorage.setItem('linklit_personal_best_time', finalTimeSeconds.toFixed(2));
+                    if (pbBadge) pbBadge.classList.remove('hidden');
+                } else {
+                    if (pbBadge) pbBadge.classList.add('hidden');
+                }
+            } else if (pbBadge) {
+                pbBadge.classList.add('hidden');
             }
 
             const streak = Math.max(1, calculateStreak());
@@ -1995,11 +2302,19 @@
         function shareScore() {
             const finalTimeSeconds = elapsedSeconds + hintPenaltyTotal;
             const streak = Math.max(1, calculateStreak());
+            if (isCustomMode) {
+                const encoded = customChallengeParam || encodeCustomChain(currentChain);
+                const formattedFinal = formatCompactTime(finalTimeSeconds);
+                const shareUrl = `${getShareableBaseUrl()}?c=${encoded}&t=${encodeURIComponent(formattedFinal)}`;
+                const text = `LINKLIT Custom Challenge (${currentChain[0]} ➔ ${currentChain[6]})\n⏱️ ${formattedFinal} | 💡 ${hintsUsedCount} hints\n\n${buildEmojiGrid()}\n\nBeat my time: ${shareUrl}`;
+                fallbackCopyText(text, "Challenge result & link copied!");
+                return;
+            }
             const text = `LINKLIT #${getPuzzleNumber(selectedDateKey)}\n⏱️ ${formatCompactTime(finalTimeSeconds)} | 💡 ${hintsUsedCount} hints | 🔥 ${streak}d\n\n${buildEmojiGrid()}`;
-            fallbackCopyText(text);
+            fallbackCopyText(text, "Result grid copied to clipboard!");
         }
 
-        function fallbackCopyText(text) {
+        function fallbackCopyText(text, successMessage = "Result grid copied to clipboard!") {
             const finalTimeSeconds = elapsedSeconds + hintPenaltyTotal;
             try {
                 const textArea = document.createElement("textarea");
@@ -2011,7 +2326,7 @@
                 textArea.select();
                 const successful = document.execCommand('copy');
                 document.body.removeChild(textArea);
-                if (successful) showToast("Result grid copied to clipboard!");
+                if (successful) showToast(successMessage);
                 else showToast(`Final Time: ${formatTime(finalTimeSeconds)}`);
             } catch (err) {
                 showToast(`Final Time: ${formatTime(finalTimeSeconds)}`);
@@ -2064,3 +2379,4 @@
     </script>
 </body>
 </html>
+```[cite: 1]
