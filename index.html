@@ -410,8 +410,41 @@
         #timerWrapper { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; padding: 6px 12px !important; }
         #timerDisplay { text-shadow: 0 0 10px rgba(110,231,183,.7); }
     </style>
+    <style id="switchStyles">
+        button.lk-switch { position: absolute; top: 4px; width: 68px; height: 24px; padding: 0; border-radius: 999px; border: 2px solid #3a3a3c; background: #1a1a1b; cursor: pointer; z-index: 5; transition: transform .25s cubic-bezier(.34,1.56,.64,1), background-color .35s ease, border-color .35s ease, box-shadow .35s ease; }
+        button.lk-switch:hover { transform: scale(1.12); }
+        button.lk-switch:active { transform: scale(.95); }
+        #hardSwitch { left: 16px; }
+        #visualSwitch { right: 16px; }
+        .lk-knob { position: absolute; top: 1px; left: 1px; width: 18px; height: 18px; border-radius: 999px; background: #9ca3af; color: #121213; font-size: 12px; display: flex; align-items: center; justify-content: center; transition: left .5s cubic-bezier(.34,1.56,.64,1), transform .5s cubic-bezier(.34,1.56,.64,1), background-color .35s ease; }
+        .lk-text { position: absolute; top: 0; bottom: 0; left: 21px; right: 1px; display: flex; align-items: center; justify-content: center; font: 700 8px 'Roboto Mono', monospace; color: #d1d5db; }
+        button.lk-switch.on .lk-knob { left: calc(100% - 19px); transform: rotate(360deg); }
+        button.lk-switch.on .lk-text { left: 1px; right: 21px; }
+        #hardSwitch.on { border-color: #f87171; background: #450a0a; box-shadow: 0 0 14px rgba(248,113,113,.6); }
+        #hardSwitch.on .lk-knob { background: #f87171; }
+        #visualSwitch.on { border-color: #00ff66; background: linear-gradient(90deg, #064e3b, #3b2a6b); box-shadow: 0 0 14px rgba(0,255,102,.45); }
+        #visualSwitch.on .lk-knob { background: #00ff66; }
+        .lk-switch.burst::after { content: ""; position: absolute; inset: -2px; border-radius: 999px; border: 2px solid #fff; animation: lkBurst .55s ease-out forwards; pointer-events: none; }
+        @keyframes lkBurst { to { transform: scale(1.45, 1.9); opacity: 0; } }
+        .lk-switch.burst .lk-text { animation: lkText .4s ease-out; }
+        @keyframes lkText { from { opacity: 0; transform: translateY(8px) scale(.6); } }
+        @media (max-width: 389px) { #timerWrapper { gap: 4px; padding: 6px 4px !important; } }
+        @media (max-width: 359px) { #hardSwitch { left: 8px; } #visualSwitch { right: 8px; } button.lk-switch { width: 60px; } .lk-text { font-size: 6.5px; } }
+        @media (prefers-reduced-motion: reduce) { button.lk-switch, .lk-knob { transition: none; } .lk-switch.burst::after, .lk-switch.burst .lk-text { animation: none; display: none; } .lk-switch.burst .lk-text { display: flex; } }
+
+        /* Classic visual: flat look */
+        body.classic-visual { background: #121213 !important; }
+        .classic-visual .fx-gradient, .classic-visual .fx-grid, .classic-visual #fxLetters { display: none; }
+        .classic-visual .tile { background: #121213; box-shadow: none; }
+        .classic-visual .tile.solved { background: #538d4e !important; box-shadow: none; }
+        .classic-visual .tile.hinted { background: #b59f3b !important; box-shadow: none; }
+        .classic-visual .word-row.active-selected .tile { box-shadow: none; }
+        .classic-visual .key-btn { background: #818384; box-shadow: none; }
+        .classic-visual .key-btn:active { background: #636566; transform: none; }
+        .classic-visual #timerDisplay { text-shadow: none; }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between items-center bg-[#121213] text-white">
+<body class="classic-visual min-h-screen flex flex-col justify-between items-center bg-[#121213] text-white">
 
     <!-- Canvas overlay for full-screen victory confetti explosion -->
     <canvas id="confettiCanvas"></canvas>
@@ -466,6 +499,12 @@
 
     <!-- Centered Stopwatch Bar with Eye Visibility Toggle Below -->
     <div class="w-full max-w-md px-4 pt-2 pb-1 flex flex-col justify-center items-center text-sm sm:text-base font-medium z-10 relative" style="background: transparent;">
+        <button id="hardSwitch" type="button" role="switch" aria-checked="false" aria-label="Hard mode" class="lk-switch">
+            <span class="lk-knob"><i class="fa-solid fa-fire"></i></span><span class="lk-text"></span>
+        </button>
+        <button id="visualSwitch" type="button" role="switch" aria-checked="false" aria-label="Gradient visuals" class="lk-switch">
+            <span class="lk-knob"><i class="fa-solid fa-palette"></i></span><span class="lk-text"></span>
+        </button>
         <div id="timerWrapper" class="relative flex items-center justify-center gap-2 bg-[#1a1a1b] px-4 py-1.5 rounded-lg border border-[#272729]">
             <span class="text-lg sm:text-xl">⏱️</span>
             <span class="stat-label-font text-gray-300 font-bold text-sm sm:text-base">Timer:</span>
@@ -1517,6 +1556,7 @@
             applyTimerVisibility();
 
             startDemoAnimation();
+            initSwitches();
 
             const urlParams = new URLSearchParams(window.location.search);
             const customParam = urlParams.get('c');
@@ -1938,7 +1978,59 @@
             timerEl.textContent = formatTime(elapsedSeconds + hintPenaltyTotal);
         }
 
+        let isHardMode = localStorage.getItem('linklit_hard_mode') === '1';
+        let isClassicVisual = localStorage.getItem('linklit_visual') !== 'gradient';
+
+        // Hard mode hides the free first letter; a first letter bought as a hint stays
+        function applyHardMode() {
+            if (isGameCompleted) return;
+            rowStates.forEach((state, i) => {
+                if (i === 0 || i === 6 || state.solved || state.paidFirst) return;
+                if (isHardMode === !state.hints[0]) return;
+                state.hints[0] = !isHardMode;
+                state.current = (isHardMode ? ' ' : currentChain[i][0]) + state.current.slice(1);
+            });
+        }
+
+        function paintSwitch(id, on, label) {
+            const el = document.getElementById(id);
+            el.classList.toggle('on', on);
+            el.setAttribute('aria-checked', on);
+            el.querySelector('.lk-text').textContent = label;
+        }
+
+        function paintSwitches() {
+            paintSwitch('hardSwitch', isHardMode, isHardMode ? 'HARD' : '');
+            paintSwitch('visualSwitch', !isClassicVisual, isClassicVisual ? '' : 'GRADIENT');
+            document.body.classList.toggle('classic-visual', isClassicVisual);
+        }
+
+        function initSwitches() {
+            paintSwitches();
+            ['hardSwitch', 'visualSwitch'].forEach(id => {
+                const el = document.getElementById(id);
+                el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+                el.addEventListener('click', e => {
+                    if (id === 'hardSwitch') {
+                        isHardMode = !isHardMode;
+                        localStorage.setItem('linklit_hard_mode', isHardMode ? '1' : '0');
+                        renderBoard();
+                        saveGameState();
+                    } else {
+                        isClassicVisual = !isClassicVisual;
+                        localStorage.setItem('linklit_visual', isClassicVisual ? 'classic' : 'gradient');
+                    }
+                    paintSwitches();
+                    el.classList.remove('burst');
+                    void el.offsetWidth;
+                    el.classList.add('burst');
+                    if (e.detail > 0) el.blur(); // so Enter still submits the row
+                });
+            });
+        }
+
         function renderBoard() {
+            applyHardMode();
             const container = document.getElementById('boardContainer');
             container.innerHTML = '';
 
@@ -2146,6 +2238,7 @@
                 chars[revealIdx] = target[revealIdx];
                 state.current = chars.join('');
                 state.hints[revealIdx] = true;
+                if (revealIdx === 0) state.paidFirst = true;
 
                 hintPenaltyTotal += HINT_PENALTY_SECONDS;
                 hintsUsedCount++;
@@ -2387,7 +2480,7 @@
         function buildEmojiGrid() {
             return rowStates.map((state, rIdx) => {
                 if (rIdx === 0 || rIdx === 6) return '⬜'.repeat(currentChain[rIdx].length);
-                return state.hints.map((wasHint, cIdx) => (cIdx === 0 ? '🟩' : (wasHint ? '🟨' : '🟩'))).join('');
+                return state.hints.map((wasHint, cIdx) => (cIdx === 0 && !state.paidFirst ? '🟩' : (wasHint ? '🟨' : '🟩'))).join('');
             }).join('\n');
         }
 
@@ -2479,7 +2572,7 @@
         size(); addEventListener('resize', size);
         var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', G = ['0,255,102', '139,92,246', '59,130,246', '250,204,21'];
         for (var i = 0; i < 90; i++) S.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, v: Math.random() * .03 + .01 });
-        for (var j = 0; j < 16; j++) T.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .7 + .5, a: Math.random() * 6.28, ra: (Math.random() - .5) * .006, s: Math.random() * .35 + .12, ch: A[Math.floor(Math.random() * 26)], c: G[j % 4] });
+        for (var j = 0; j < 16; j++) T.push({ side: j % 2, f: Math.random(), y: ((Math.floor(j / 2) + Math.random() * .6) / 8) * (H + 100) - 50, z: Math.random() * .7 + .5, a: Math.random() * 6.28, ra: (Math.random() - .5) * .006, s: Math.random() * .6 + .6, ch: A[Math.floor(Math.random() * 26)], c: G[j % 4] });
         function frame(t) {
             x.clearRect(0, 0, W, H);
             x.shadowBlur = 0;
@@ -2490,8 +2583,9 @@
             }
             for (var j = 0; j < T.length; j++) {
                 var l = T[j]; l.y -= l.s; l.a += l.ra;
-                if (l.y < -50) { l.y = H + 50; l.x = Math.random() * W; l.ch = A[Math.floor(Math.random() * 26)]; }
-                var sz = 34 * l.z;
+                if (l.y < -50) { l.y = H + 50; l.f = Math.random(); l.ch = A[Math.floor(Math.random() * 26)]; }
+                var sz = 34 * l.z, band = Math.max(44, (W - 448) / 2), edge = 14 + l.f * (band - 28);
+                l.x = l.side ? W - edge : edge;
                 x.save(); x.translate(l.x, l.y); x.rotate(Math.sin(l.a) * .5);
                 x.strokeStyle = 'rgba(' + l.c + ',.28)'; x.fillStyle = 'rgba(' + l.c + ',.05)'; x.lineWidth = 1.5;
                 x.shadowBlur = 14; x.shadowColor = 'rgba(' + l.c + ',.5)';
